@@ -1,0 +1,40 @@
+module Web3
+  module Eth
+
+    class TransactionReceipt
+
+      include Web3::Eth::Utility
+
+      attr_reader :raw_data
+
+      def initialize transaction_data
+        @raw_data = transaction_data
+
+        transaction_data.each do |k, v|
+          self.instance_variable_set("@#{k}", v)
+          self.class.send(:define_method, k, proc {self.instance_variable_get("@#{k}")})
+        end
+
+
+      end
+
+      def block_number
+        from_hex blockNumber
+      end
+
+      def success?
+        status==1
+      end
+
+      def gas_used_eth
+        wei_to_ether from_hex gasUsed
+      end
+
+
+      def cumulative_gas_used_eth
+        wei_to_ether from_hex cumulativeGasUsed
+      end
+
+    end
+  end
+end

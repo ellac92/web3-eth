@@ -5,19 +5,21 @@ module Web3
 
       include Web3::Eth::Utility
 
+      attr_reader :raw_data
+
       def initialize transaction_data
-        @transaction_data = transaction_data
+        @raw_data = transaction_data
 
         transaction_data.each do |k, v|
-          next if self.respond_to? k.to_sym
           self.instance_variable_set("@#{k}", v)
           self.class.send(:define_method, k, proc {self.instance_variable_get("@#{k}")})
         end
 
+
       end
 
-      def transaction_data
-        @transaction_data
+      def block_number
+        from_hex blockNumber
       end
 
       def value_eth
